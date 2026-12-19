@@ -1,0 +1,59 @@
+# Alquimista
+
+Recebe recibos e boletos, usa IA para ler os dados e confere o resultado com regras de código. O que gera dúvida vai para uma pessoa revisar.
+
+**A IA lê o documento, mas não decide se ele está certo.** Quem aprova ou manda para revisão são regras que podem ser testadas.
+
+> Em desenvolvimento. Por enquanto existem só as regras de validação, sem IA, banco ou tela.
+
+## Como testar
+
+Precisa de Python 3.12 ou mais novo. No PowerShell:
+
+```powershell
+cd backend
+py -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pytest
+```
+
+## Regras
+
+Um documento só é aprovado quando nenhuma regra encontra problema. Cada problema vira um motivo, ligado ao campo que precisa de atenção.
+
+| Regra | Arquivo em `backend/alquimista/regras` |
+|---|---|
+| Dígitos de CPF e CNPJ, inclusive alfanumérico | `cpf_cnpj.py` |
+| Dígitos, valor e vencimento da linha digitável | `linha_digitavel.py` |
+| Formato de valores (`Decimal`) e datas | `leitura.py` |
+| Possível duplicata | `duplicata.py` |
+| Campos obrigatórios, limites e decisão final | `avaliacao.py` |
+
+### Escolhas do projeto
+
+- Todos os campos são obrigatórios. Se faltar algum, o documento vai para revisão.
+- Recibo com data futura ou com mais de 5 anos vai para revisão. No boleto, o vencimento pode estar até 5 anos antes ou depois de hoje.
+- O recibo não tem número, então a duplicata compara emitente, valor e data.
+- CPF e CNPJ com todos os caracteres iguais são recusados, mesmo quando passam na conta.
+
+### Limites
+
+- Os dígitos verificadores mostram que um número é bem formado, não que ele existe ou pertence ao emitente.
+- No boleto, o verificador geral usa o dígito 1 para três resultados diferentes. Por isso, alguns erros de leitura no valor ou no vencimento podem passar por ele.
+- No recibo, nenhuma regra percebe um valor lido errado que continue plausível.
+- Contas de consumo e tributos, com linha de 48 dígitos, não são suportados e vão para revisão.
+
+## Fontes das regras
+
+Consultadas em 19/12/2026.
+
+| Regra | Fonte |
+|---|---|
+| Cálculo do CNPJ alfanumérico | [Receita Federal: manual de cálculo do DV](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj/manual-dv-cnpj.pdf) |
+| Formato do CNPJ alfanumérico | [Receita Federal: perguntas e respostas](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf) |
+| Cálculo do CPF e do CNPJ numérico | [Receita Federal: NE CIEF/CSAR nº 17/1991](https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=20158&visao=anotado). A norma foi revogada; é usada aqui pelo exemplo do cálculo. |
+| Código de barras, linha digitável e fator `0000` | [Banco Central: Carta-Circular nº 2.926/2000](https://www.bcb.gov.br/pre/normativos/c_circ/2000/pdf/c_circ_2926_v1_O.pdf) |
+| Módulo 10 e reinício do fator em 22/02/2025 | [Santander: manual de código de barras, abril de 2025](https://cms.santander.com.br/sites/WPS/documentos/arq-cobranca-barras-port-jul22/25-05-06_134319_codigo-de+barras-santander-abril-2025-v36-ptbr.pdf). Não foi encontrado o comunicado público da FEBRABAN. |
+| Código de banco inexistente (999) | [Banco Central: participantes do STR](https://www.bcb.gov.br/content/estabilidadefinanceira/str1/ParticipantesSTR.csv) |
+
+Os testes usam os exemplos calculados nesses documentos. Os demais dados são fictícios.

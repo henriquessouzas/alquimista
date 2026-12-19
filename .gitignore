@@ -1,0 +1,13 @@
+# Segredos
+.env
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Front-end
+node_modules/
+dist/

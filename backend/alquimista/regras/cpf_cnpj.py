@@ -20,19 +20,18 @@ def cpf_cnpj_valido(texto: str) -> bool:
     if len(set(codigo)) == 1:
         # 000..., 111... passam na conta, mas não são documentos reais.
         return False
-    if _CPF.fullmatch(codigo):
-        # No CPF o peso cresce sem reiniciar: vai até 10 e depois até 11.
-        return _verificadores_conferem(codigo, peso_maximo=11)
-    if _CNPJ.fullmatch(codigo):
-        return _verificadores_conferem(codigo, peso_maximo=9)
+    if _CPF.fullmatch(codigo) or _CNPJ.fullmatch(codigo):
+        return codigo == completar_verificadores(codigo[:-2])
     return False
 
 
-def _verificadores_conferem(codigo: str, peso_maximo: int) -> bool:
-    base = codigo[:-2]
-    primeiro = _verificador(base, peso_maximo)
-    segundo = _verificador(base + primeiro, peso_maximo)
-    return codigo == base + primeiro + segundo
+def completar_verificadores(base: str) -> str:
+    """Recebe o CPF ou CNPJ sem os dois últimos dígitos e devolve completo."""
+    # No CPF o peso cresce sem reiniciar, até 11. No CNPJ vai de 2 a 9.
+    peso_maximo = 11 if len(base) == 9 else 9
+    for _ in range(2):  # o segundo dígito inclui o primeiro na conta
+        base += _verificador(base, peso_maximo)
+    return base
 
 
 def _verificador(base: str, peso_maximo: int) -> str:

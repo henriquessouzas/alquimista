@@ -15,6 +15,7 @@ RECIBO = {
     "cpf_cnpj": "12.ABC.345/01DE-35",
     "data": "2026-12-10",
     "valor_total": "350.00",
+    "valor_por_extenso": None,
     "descricao": "Conserto de bicicleta",
 }
 BOLETO = {
@@ -45,7 +46,8 @@ def test_aprova_documentos_corretos():
 
 @pytest.mark.parametrize("vazio", [None, "", "   "])
 @pytest.mark.parametrize(
-    ("avaliar", "campo"), [(recibo, c) for c in RECIBO] + [(boleto, c) for c in BOLETO]
+    ("avaliar", "campo"),
+    [(recibo, c) for c in RECIBO if c != "valor_por_extenso"] + [(boleto, c) for c in BOLETO],
 )
 def test_campo_ausente_vai_para_revisao_com_um_so_motivo(avaliar, campo, vazio):
     avaliacao = avaliar(**{campo: vazio})
@@ -68,6 +70,23 @@ def test_campo_ausente_vai_para_revisao_com_um_so_motivo(avaliar, campo, vazio):
 def test_recibo_com_problema(mudanca, codigo):
     (campo,) = mudanca
     assert recibo(**mudanca).motivos == (Motivo(codigo, campo),)
+
+
+@pytest.mark.parametrize("texto", ["trezentos e cinquenta reais", None, "  "])
+def test_valor_por_extenso_igual_ou_ausente_nao_gera_motivo(texto):
+    assert recibo(valor_por_extenso=texto).motivos == ()
+
+
+@pytest.mark.parametrize(
+    ("texto", "codigo"),
+    [
+        ("trezentos e oitenta reais", Codigo.EXTENSO_DIVERGENTE),
+        ("trezentos e cinquenta reais e um centavo", Codigo.EXTENSO_DIVERGENTE),
+        ("trezentos e cin reais", Codigo.EXTENSO_INVALIDO),
+    ],
+)
+def test_valor_por_extenso_com_problema(texto, codigo):
+    assert recibo(valor_por_extenso=texto).motivos == (Motivo(codigo, "valor_por_extenso"),)
 
 
 @pytest.mark.parametrize("data", ["2026-12-19", "2021-12-19"])

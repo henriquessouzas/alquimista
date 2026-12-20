@@ -18,6 +18,8 @@ class Codigo(StrEnum):
     LINHA_SEM_VALOR = "linha_sem_valor"
     LINHA_SEM_VENCIMENTO = "linha_sem_vencimento"
     VALOR_DIVERGENTE = "valor_divergente"
+    EXTENSO_INVALIDO = "extenso_invalido"
+    EXTENSO_DIVERGENTE = "extenso_divergente"
     VENCIMENTO_DIVERGENTE = "vencimento_divergente"
     POSSIVEL_DUPLICATA = "possivel_duplicata"
 
@@ -36,6 +38,8 @@ _MENSAGENS = {
     Codigo.LINHA_SEM_VALOR: "A linha digitável não informa o valor para comparação.",
     Codigo.LINHA_SEM_VENCIMENTO: "A linha digitável não informa o vencimento para comparação.",
     Codigo.VALOR_DIVERGENTE: "O valor é diferente do valor da linha digitável.",
+    Codigo.EXTENSO_INVALIDO: "O valor por extenso não foi reconhecido.",
+    Codigo.EXTENSO_DIVERGENTE: "O valor por extenso é diferente do valor em números.",
     Codigo.VENCIMENTO_DIVERGENTE: "O vencimento é diferente do vencimento da linha digitável.",
     Codigo.POSSIVEL_DUPLICATA: "Já existe um documento com os mesmos dados principais.",
 }

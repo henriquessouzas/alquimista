@@ -10,6 +10,7 @@ from random import Random
 
 from alquimista.documentos.campos import CamposRecibo
 from alquimista.regras.avaliacao import Situacao
+from avaliacao.gerador.extenso import valor_por_extenso
 from avaliacao.gerador.ficcao import NEGOCIOS, PAGADORES, Negocio, gerar_cnpj, gerar_cpf
 from avaliacao.gerador.imagem import entortar, pdf_para_imagem, piorar, salvar_imagem
 from avaliacao.gerador.recibo import MODELOS_COM_EXTENSO, Recibo, desenhar
@@ -145,13 +146,15 @@ def _gabarito(nome: str, plano: Plano, recibo: Recibo) -> dict:
         cpf_cnpj=recibo.cpf_cnpj,
         data=recibo.data.isoformat() if recibo.data else None,
         valor_total=str(recibo.valor_total),
+        valor_por_extenso=(
+            valor_por_extenso(recibo.valor_escrito) if plano.modelo in MODELOS_COM_EXTENSO else None
+        ),
         descricao=recibo.descricao,
     )
     dificuldades = list(plano.dificuldades)
     if plano.sem_campo:
         dificuldades.append(Dificuldade.CAMPO_AUSENTE)
 
-    # O que uma pessoa cuidadosa faria, mesmo que as regras ainda não percebam.
     precisa_de_revisao = plano.sem_campo or DIVERGENTE in plano.dificuldades
     return {
         "arquivo": nome,

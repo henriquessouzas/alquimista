@@ -9,12 +9,15 @@ from enum import StrEnum
 from alquimista.documentos.campos import CamposBoleto, CamposExtraidos, CamposRecibo
 from alquimista.regras.cpf_cnpj import cpf_cnpj_valido
 from alquimista.regras.duplicata import chave_de_duplicata
+from alquimista.regras.extenso import ler_valor_por_extenso
 from alquimista.regras.leitura import ler_data, ler_valor
 from alquimista.regras.linha_digitavel import LinhaDigitavelInvalida, ler_linha_digitavel
 from alquimista.regras.motivos import Codigo, Motivo
 
 # Escolha do projeto: fora deste período, uma pessoa confere a data.
 ANOS_ACEITOS = 5
+
+CAMPOS_OPCIONAIS = {"valor_por_extenso"}
 
 
 class Situacao(StrEnum):
@@ -39,6 +42,7 @@ def avaliar_recibo(
     motivos = _campos_ausentes(campos)
     motivos += _conferir_cpf_cnpj(campos.cpf_cnpj)
     valor = _conferir_valor(campos.valor_total, "valor_total", motivos)
+    motivos += _conferir_extenso(campos.valor_por_extenso, valor)
     # Um recibo comprova algo que já aconteceu, então não pode ser do futuro.
     data = _conferir_data(campos.data, "data", _somar_anos(hoje, -ANOS_ACEITOS), hoje, motivos)
 
@@ -80,7 +84,11 @@ def _vazio(texto: str | None) -> bool:
 
 
 def _campos_ausentes(campos: CamposExtraidos) -> list[Motivo]:
-    return [Motivo(Codigo.CAMPO_AUSENTE, nome) for nome, texto in campos if _vazio(texto)]
+    return [
+        Motivo(Codigo.CAMPO_AUSENTE, nome)
+        for nome, texto in campos
+        if _vazio(texto) and nome not in CAMPOS_OPCIONAIS
+    ]
 
 
 # As conferências abaixo ignoram campo vazio: ele já foi apontado como ausente.
@@ -101,6 +109,17 @@ def _conferir_valor(texto: str | None, campo: str, motivos: list[Motivo]) -> Dec
     elif valor <= 0:
         motivos.append(Motivo(Codigo.VALOR_NAO_POSITIVO, campo))
     return valor
+
+
+def _conferir_extenso(texto: str | None, valor: Decimal | None) -> list[Motivo]:
+    if _vazio(texto):
+        return []
+    valor_escrito = ler_valor_por_extenso(texto)
+    if valor_escrito is None:
+        return [Motivo(Codigo.EXTENSO_INVALIDO, "valor_por_extenso")]
+    if valor is not None and valor != valor_escrito:
+        return [Motivo(Codigo.EXTENSO_DIVERGENTE, "valor_por_extenso")]
+    return []
 
 
 def _conferir_data(

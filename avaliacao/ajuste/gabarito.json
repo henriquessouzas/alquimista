@@ -12,6 +12,7 @@
         "cpf_cnpj": "49.051.568/9493-92",
         "data": "2026-09-10",
         "valor_total": "406.49",
+        "valor_por_extenso": "quatrocentos e seis reais e quarenta e nove centavos",
         "descricao": "Conserto de bicicleta"
       },
       "situacao_esperada": "aprovado"
@@ -28,6 +29,7 @@
         "cpf_cnpj": "19.849.593/9185-57",
         "data": "2026-11-03",
         "valor_total": "97.50",
+        "valor_por_extenso": null,
         "descricao": "Impressão de apostilas"
       },
       "situacao_esperada": "aprovado"
@@ -44,6 +46,7 @@
         "cpf_cnpj": "697.437.360-00",
         "data": "2026-09-24",
         "valor_total": "471.52",
+        "valor_por_extenso": "quatrocentos e setenta e um reais e cinquenta e dois centavos",
         "descricao": "Pintura de portão"
       },
       "situacao_esperada": "aprovado"
@@ -60,6 +63,7 @@
         "cpf_cnpj": null,
         "data": "2026-06-26",
         "valor_total": "124.92",
+        "valor_por_extenso": null,
         "descricao": "Aula de violão"
       },
       "situacao_esperada": "em_revisao"
@@ -76,6 +80,7 @@
         "cpf_cnpj": "EP.LU9.H8L/9456-31",
         "data": "2026-08-20",
         "valor_total": "716.50",
+        "valor_por_extenso": "oitocentos e dezesseis reais e cinquenta centavos",
         "descricao": "Poda de árvores"
       },
       "situacao_esperada": "em_revisao"

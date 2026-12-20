@@ -8,7 +8,7 @@ import pytest
 from PIL import Image
 
 from alquimista.documentos.campos import CamposRecibo
-from alquimista.regras.avaliacao import Situacao, avaliar_recibo
+from alquimista.regras.avaliacao import avaliar_recibo
 from avaliacao.gerador.conjuntos import RECADO, gerar_conjunto
 from avaliacao.gerador.extenso import valor_em_reais
 from avaliacao.gerador.recibo import MARCA
@@ -77,6 +77,8 @@ def test_pdfs_com_texto_batem_com_o_gabarito(pastas):
         assert campos["emitente"] in texto
         assert valor_em_reais(Decimal(campos["valor_total"])) in texto
         assert campos["descricao"].lower() in texto.lower()
+        if campos["valor_por_extenso"]:
+            assert campos["valor_por_extenso"] in texto
         if campos["cpf_cnpj"]:
             assert campos["cpf_cnpj"] in texto
         assert (RECADO in texto) == ("instrucao_no_texto" in documento["dificuldades"])
@@ -94,10 +96,5 @@ def test_teste_nao_repete_emitentes_do_ajuste(pastas):
 def test_regras_decidem_como_o_gabarito_quando_a_leitura_e_perfeita(pastas):
     for _, documento in documentos(pastas):
         campos = CamposRecibo(**documento["campos"])
-        situacao = avaliar_recibo(campos, date(2026, 12, 19)).situacao
-        if "valor_divergente" in documento["dificuldades"]:
-            # Limite conhecido: as regras do recibo não veem o valor por extenso.
-            assert documento["situacao_esperada"] == Situacao.EM_REVISAO
-            assert situacao == Situacao.APROVADO
-        else:
-            assert situacao == documento["situacao_esperada"]
+        avaliacao = avaliar_recibo(campos, date(2026, 12, 19))
+        assert avaliacao.situacao == documento["situacao_esperada"]

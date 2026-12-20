@@ -21,6 +21,8 @@ class CamposRecibo(CamposExtraidos):
     cpf_cnpj: str | None
     data: str | None
     valor_total: str | None
+    valor_por_extenso: str | None
+    """Como está escrito: "cem reais". Opcional, pois nem todo recibo traz."""
     descricao: str | None
 
 

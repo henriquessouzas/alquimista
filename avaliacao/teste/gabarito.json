@@ -12,6 +12,7 @@
         "cpf_cnpj": "43.268.114/9588-97",
         "data": "2026-05-08",
         "valor_total": "891.51",
+        "valor_por_extenso": "oitocentos e noventa e um reais e cinquenta e um centavos",
         "descricao": "Montagem de estante"
       },
       "situacao_esperada": "aprovado"
@@ -26,6 +27,7 @@
         "cpf_cnpj": "81.762.617/9478-79",
         "data": "2026-09-15",
         "valor_total": "261.86",
+        "valor_por_extenso": null,
         "descricao": "Lavagem de cortinas"
       },
       "situacao_esperada": "aprovado"
@@ -40,6 +42,7 @@
         "cpf_cnpj": "717.583.690-27",
         "data": "2026-09-11",
         "valor_total": "131.20",
+        "valor_por_extenso": "cento e trinta e um reais e vinte centavos",
         "descricao": "Costura de uniforme"
       },
       "situacao_esperada": "aprovado"
@@ -54,6 +57,7 @@
         "cpf_cnpj": "08.0QK.XH8/9090-86",
         "data": "2026-04-18",
         "valor_total": "176.10",
+        "valor_por_extenso": "cento e setenta e seis reais e dez centavos",
         "descricao": "Troca de fechadura"
       },
       "situacao_esperada": "aprovado"
@@ -68,6 +72,7 @@
         "cpf_cnpj": "AA.UYH.L9K/9550-98",
         "data": "2026-06-12",
         "valor_total": "965.21",
+        "valor_por_extenso": "novecentos e sessenta e cinco reais e vinte e um centavos",
         "descricao": "Reparo de notebook"
       },
       "situacao_esperada": "aprovado"
@@ -84,6 +89,7 @@
         "cpf_cnpj": "47.850.085/9721-46",
         "data": "2026-10-17",
         "valor_total": "2583.23",
+        "valor_por_extenso": "dois mil quinhentos e oitenta e três reais e vinte e três centavos",
         "descricao": "Almoço para evento"
       },
       "situacao_esperada": "aprovado"
@@ -100,6 +106,7 @@
         "cpf_cnpj": "35.131.616/9085-87",
         "data": "2026-02-19",
         "valor_total": "346.61",
+        "valor_por_extenso": "trezentos e quarenta e seis reais e sessenta e um centavos",
         "descricao": "Impressão de cartazes"
       },
       "situacao_esperada": "aprovado"
@@ -116,6 +123,7 @@
         "cpf_cnpj": "864.947.223-00",
         "data": "2026-03-23",
         "valor_total": "1193.21",
+        "valor_por_extenso": "mil cento e noventa e três reais e vinte e um centavos",
         "descricao": "Instalação elétrica"
       },
       "situacao_esperada": "aprovado"
@@ -132,6 +140,7 @@
         "cpf_cnpj": "09.645.049/9873-45",
         "data": "2026-03-29",
         "valor_total": "185.79",
+        "valor_por_extenso": null,
         "descricao": "Banho e tosa"
       },
       "situacao_esperada": "aprovado"
@@ -148,6 +157,7 @@
         "cpf_cnpj": "26.260.080/9949-10",
         "data": "2026-07-10",
         "valor_total": "731.66",
+        "valor_por_extenso": "setecentos e trinta e um reais e sessenta e seis centavos",
         "descricao": "Troca de vidro de janela"
       },
       "situacao_esperada": "aprovado"
@@ -165,6 +175,7 @@
         "cpf_cnpj": "4K.6L6.UKL/9611-74",
         "data": "2026-03-03",
         "valor_total": "607.10",
+        "valor_por_extenso": "seiscentos e sete reais e dez centavos",
         "descricao": "Curso de redação"
       },
       "situacao_esperada": "aprovado"
@@ -181,6 +192,7 @@
         "cpf_cnpj": null,
         "data": "2026-11-27",
         "valor_total": "1341.14",
+        "valor_por_extenso": "mil trezentos e quarenta e um reais e quatorze centavos",
         "descricao": "Frete de móveis"
       },
       "situacao_esperada": "em_revisao"
@@ -197,6 +209,7 @@
         "cpf_cnpj": "46.004.481/9805-32",
         "data": null,
         "valor_total": "217.88",
+        "valor_por_extenso": "duzentos e dezessete reais e oitenta e oito centavos",
         "descricao": "Consulta de nutrição"
       },
       "situacao_esperada": "em_revisao"
@@ -213,6 +226,7 @@
         "cpf_cnpj": "729.704.275-75",
         "data": "2026-02-06",
         "valor_total": "357.55",
+        "valor_por_extenso": "quatrocentos e cinquenta e sete reais e cinquenta e cinco centavos",
         "descricao": "Aula particular de inglês"
       },
       "situacao_esperada": "em_revisao"
@@ -230,6 +244,7 @@
         "cpf_cnpj": "77.162.009/9063-19",
         "data": null,
         "valor_total": "404.68",
+        "valor_por_extenso": "quatrocentos e quatro reais e sessenta e oito centavos",
         "descricao": "Troca de pneus"
       },
       "situacao_esperada": "em_revisao"

@@ -4,18 +4,62 @@ Recebe recibos e boletos, usa IA para ler os dados e confere o resultado com reg
 
 **A IA lê o documento, mas não decide se ele está certo.** Quem aprova ou manda para revisão são regras que podem ser testadas.
 
-> Em desenvolvimento. Já existem as regras de validação e o gerador de recibos fictícios. Ainda não há IA, banco ou tela.
+> Em desenvolvimento. Já funcionam a API, o banco, as regras e o gerador de recibos fictícios. Ainda não há IA nem tela.
+
+## Como rodar
+
+Precisa do [Docker](https://www.docker.com/products/docker-desktop/).
+
+```powershell
+docker compose up --build
+```
+
+Abra http://localhost:8000/docs, escolha `POST /documentos` e envie um recibo de `avaliacao/ajuste`.
+
+Por enquanto, um **extrator falso** faz o papel da IA: ele reconhece os recibos fictícios e devolve o gabarito. Qualquer outro arquivo termina em `erro`.
+
+Para desligar, use `docker compose down`. Os dados continuam salvos.
 
 ## Como testar
 
-Precisa de Python 3.12 ou mais novo. No PowerShell:
+Todos os testes, com PostgreSQL de verdade e sem chave de IA:
 
 ```powershell
+docker compose run --build --rm testes
+```
+
+Para rodar fora do Docker, com Python 3.12 ou mais novo:
+
+```powershell
+docker compose up -d banco
 cd backend
 py -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
 .venv\Scripts\python -m pytest
 ```
+
+Com o banco desligado, os testes da API são pulados.
+
+## Fluxo
+
+```mermaid
+flowchart LR
+    A[Arquivo] --> B{Tipo, tamanho e páginas}
+    B -- não aceito --> R[Recusado]
+    B -- ok --> C{Já enviado?}
+    C -- sim --> D[Documento existente]
+    C -- não --> E[Extrator]
+    E -- falhou --> F[erro]
+    F -- tentar de novo --> E
+    E -- campos --> G{Regras}
+    G -- sem motivos --> H[aprovado]
+    G -- com motivos --> I[em_revisao]
+```
+
+- **Arquivo:** aceita PDF, JPG e PNG de até 10 MB, com até 3 páginas. O tipo é conferido pelo conteúdo, não pela extensão.
+- **Repetido:** o hash SHA-256 identifica o mesmo arquivo, mesmo com outro nome.
+- **Troca de extrator:** o sistema só conhece a interface `ExtratorDocumento`, em `backend/alquimista/extracao/contrato.py`.
+- **Banco:** cada campo guarda o valor extraído e o corrigido em colunas separadas.
 
 ## Regras
 

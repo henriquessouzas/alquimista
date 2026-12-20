@@ -26,12 +26,13 @@ Um documento só é aprovado quando nenhuma regra encontra problema. Cada proble
 | Dígitos de CPF e CNPJ, inclusive alfanumérico | `cpf_cnpj.py` |
 | Dígitos, valor e vencimento da linha digitável | `linha_digitavel.py` |
 | Formato de valores (`Decimal`) e datas | `leitura.py` |
+| Valor por extenso igual ao valor em números | `extenso.py` |
 | Possível duplicata | `duplicata.py` |
 | Campos obrigatórios, limites e decisão final | `avaliacao.py` |
 
 ### Escolhas do projeto
 
-- Todos os campos são obrigatórios. Se faltar algum, o documento vai para revisão.
+- Todos os campos são obrigatórios, menos o valor por extenso, que nem todo recibo traz. Se faltar algum obrigatório, o documento vai para revisão.
 - Recibo com data futura ou com mais de 5 anos vai para revisão. No boleto, o vencimento pode estar até 5 anos antes ou depois de hoje.
 - O recibo não tem número, então a duplicata compara emitente, valor e data.
 - CPF e CNPJ com todos os caracteres iguais são recusados, mesmo quando passam na conta.
@@ -40,7 +41,7 @@ Um documento só é aprovado quando nenhuma regra encontra problema. Cada proble
 
 - Os dígitos verificadores mostram que um número é bem formado, não que ele existe ou pertence ao emitente.
 - No boleto, o verificador geral usa o dígito 1 para três resultados diferentes. Por isso, alguns erros de leitura no valor ou no vencimento podem passar por ele.
-- No recibo, nenhuma regra percebe um valor lido errado que continue plausível, nem um valor em números diferente do valor por extenso.
+- No recibo sem valor por extenso, nenhuma regra percebe um valor lido errado que continue plausível. O mesmo vale para uma data errada, mas possível.
 - Contas de consumo e tributos, com linha de 48 dígitos, não são suportados e vão para revisão.
 
 ## Documentos fictícios

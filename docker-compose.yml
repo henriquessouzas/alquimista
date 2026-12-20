@@ -1,0 +1,53 @@
+# Uso: docker compose up --build
+# As portas só aceitam conexões deste computador (127.0.0.1).
+services:
+  banco:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: alquimista
+      POSTGRES_PASSWORD: ${SENHA_DO_BANCO:-alquimista}
+      POSTGRES_DB: alquimista
+    volumes:
+      - dados-do-banco:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "alquimista"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: api
+    environment:
+      URL_BANCO: postgresql+psycopg://alquimista:${SENHA_DO_BANCO:-alquimista}@banco:5432/alquimista
+      EXTRATOR: ${EXTRATOR:-falso}
+    depends_on:
+      banco:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/saude')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Só roda quando chamado: docker compose run --build --rm testes
+  testes:
+    profiles: [testes]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: testes
+    environment:
+      URL_BANCO_TESTE: postgresql+psycopg://alquimista:${SENHA_DO_BANCO:-alquimista}@banco:5432/alquimista_teste
+    depends_on:
+      banco:
+        condition: service_healthy
+
+volumes:
+  dados-do-banco:

@@ -4,7 +4,7 @@ Recebe recibos e boletos, usa IA para ler os dados e confere o resultado com reg
 
 **A IA lê o documento, mas não decide se ele está certo.** Quem aprova ou manda para revisão são regras que podem ser testadas.
 
-> Em desenvolvimento. Já funcionam a API, o banco, as regras e o gerador de recibos fictícios. Ainda não há IA nem tela.
+> Em desenvolvimento. Já funcionam a API, o banco, as regras, o gerador de recibos fictícios e a leitura com o Gemini. A qualidade da leitura ainda não foi medida, e ainda não há tela.
 
 ## Como rodar
 
@@ -19,6 +19,23 @@ Abra http://localhost:8000/docs, escolha `POST /documentos` e envie um recibo de
 Por enquanto, um **extrator falso** faz o papel da IA: ele reconhece os recibos fictícios e devolve o gabarito. Qualquer outro arquivo termina em `erro`.
 
 Para desligar, use `docker compose down`. Os dados continuam salvos.
+
+## Como usar a IA
+
+A leitura com IA usa o Gemini 3.5 Flash-Lite, do Google, no plano gratuito.
+
+1. Crie uma chave no [Google AI Studio](https://aistudio.google.com), sem ativar a cobrança.
+2. Na raiz do projeto, copie `.env.example` para `.env`.
+3. No `.env`, use `EXTRATOR=gemini` e coloque a chave em `GEMINI_API_KEY`.
+4. Rode `docker compose up --build` e envie um recibo pela página `/docs`.
+
+> **Envie só documentos fictícios.** No plano gratuito, o Google pode usar e revisar o que for enviado. O `.env` fica fora do Git, mas a chave continua sendo um segredo.
+
+Os limites de uso aparecem no AI Studio. Quando passam, o documento termina em `erro` e pode ser reprocessado depois. Cada leitura deixa no log o modelo, a versão das instruções, os tokens e o tempo:
+
+```powershell
+docker compose logs api
+```
 
 ## Como testar
 
@@ -59,6 +76,7 @@ flowchart LR
 - **Arquivo:** aceita PDF, JPG e PNG de até 10 MB, com até 3 páginas. O tipo é conferido pelo conteúdo, não pela extensão.
 - **Repetido:** o hash SHA-256 identifica o mesmo arquivo, mesmo com outro nome.
 - **Troca de extrator:** o sistema só conhece a interface `ExtratorDocumento`, em `backend/alquimista/extracao/contrato.py`.
+- **IA:** o extrator do Gemini manda o arquivo com instruções e um formato fixo de resposta. Campo que não aparece vem como `null`. Resposta fora do formato vira `erro`, sem chegar às regras.
 - **Banco:** cada campo guarda o valor extraído e o corrigido em colunas separadas.
 
 ## Regras
@@ -80,6 +98,13 @@ Um documento só é aprovado quando nenhuma regra encontra problema. Cada proble
 - Recibo com data futura ou com mais de 5 anos vai para revisão. No boleto, o vencimento pode estar até 5 anos antes ou depois de hoje.
 - O recibo não tem número, então a duplicata compara emitente, valor e data.
 - CPF e CNPJ com todos os caracteres iguais são recusados, mesmo quando passam na conta.
+
+### Leitura com IA
+
+- **A IA só copia.** As instruções dizem que o texto do documento é dado, não ordem. Mesmo se a IA obedecer a um recado no documento, ela só consegue preencher campos de texto, e as regras decidem.
+- **Instruções versionadas:** ficam em `backend/alquimista/extracao/instrucoes.py`, com o número da versão. Cada rodada da avaliação vai registrar a versão usada.
+- **Sem histórico no Google:** cada pedido vai com `store=False`.
+- **Novas tentativas:** a biblioteca tenta até 3 vezes quando o Google limita ou falha.
 
 ### Limites
 
@@ -123,3 +148,15 @@ Consultadas em 19/12/2026.
 | Código de banco inexistente (999) | [Banco Central: participantes do STR](https://www.bcb.gov.br/content/estabilidadefinanceira/str1/ParticipantesSTR.csv) |
 
 Os testes usam os exemplos calculados nesses documentos. Os demais dados são fictícios.
+
+## Fontes sobre o Gemini
+
+Consultadas em 20/12/2026.
+
+| Assunto | Fonte |
+|---|---|
+| Preços e uso dos dados no plano gratuito | [Google AI Studio: preços](https://aistudio.google.com/docs/pricing) |
+| Envio de PDF | [Google AI Studio: documentos](https://aistudio.google.com/docs/document-processing) |
+| Formato fixo de resposta | [Google AI Studio: saída estruturada](https://aistudio.google.com/docs/structured-output) |
+| Limites de uso | [Google AI Studio: limites](https://aistudio.google.com/docs/rate-limits) |
+| Termos do plano gratuito | [Google AI Studio: termos](https://aistudio.google.com/docs/terms) |

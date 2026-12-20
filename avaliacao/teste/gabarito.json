@@ -1,0 +1,238 @@
+{
+  "conjunto": "teste",
+  "data_de_referencia": "2026-12-19",
+  "documentos": [
+    {
+      "arquivo": "recibo-01.pdf",
+      "tipo": "recibo",
+      "modelo": "classico",
+      "dificuldades": [],
+      "campos": {
+        "emitente": "Marcenaria Carvalho Rúnico Ltda.",
+        "cpf_cnpj": "43.268.114/9588-97",
+        "data": "2026-05-08",
+        "valor_total": "891.51",
+        "descricao": "Montagem de estante"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-02.png",
+      "tipo": "recibo",
+      "modelo": "cupom",
+      "dificuldades": [],
+      "campos": {
+        "emitente": "Lavanderia Bolha de Cristal",
+        "cpf_cnpj": "81.762.617/9478-79",
+        "data": "2026-09-15",
+        "valor_total": "261.86",
+        "descricao": "Lavagem de cortinas"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-03.pdf",
+      "tipo": "recibo",
+      "modelo": "servico",
+      "dificuldades": [],
+      "campos": {
+        "emitente": "Odalina Ventoforte",
+        "cpf_cnpj": "717.583.690-27",
+        "data": "2026-09-11",
+        "valor_total": "131.20",
+        "descricao": "Costura de uniforme"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-04.pdf",
+      "tipo": "recibo",
+      "modelo": "carta",
+      "dificuldades": [],
+      "campos": {
+        "emitente": "Chaveiro Sete Segredos Ltda.",
+        "cpf_cnpj": "08.0QK.XH8/9090-86",
+        "data": "2026-04-18",
+        "valor_total": "176.10",
+        "descricao": "Troca de fechadura"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-05.png",
+      "tipo": "recibo",
+      "modelo": "servico",
+      "dificuldades": [],
+      "campos": {
+        "emitente": "Assistência Coruja Mecânica",
+        "cpf_cnpj": "AA.UYH.L9K/9550-98",
+        "data": "2026-06-12",
+        "valor_total": "965.21",
+        "descricao": "Reparo de notebook"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-06.jpg",
+      "tipo": "recibo",
+      "modelo": "classico",
+      "dificuldades": [
+        "foto_torta"
+      ],
+      "campos": {
+        "emitente": "Buffet Caldeirão Dourado Ltda.",
+        "cpf_cnpj": "47.850.085/9721-46",
+        "data": "2026-10-17",
+        "valor_total": "2583.23",
+        "descricao": "Almoço para evento"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-07.jpg",
+      "tipo": "recibo",
+      "modelo": "servico",
+      "dificuldades": [
+        "foto_torta"
+      ],
+      "campos": {
+        "emitente": "Gráfica Tinta de Dragão",
+        "cpf_cnpj": "35.131.616/9085-87",
+        "data": "2026-02-19",
+        "valor_total": "346.61",
+        "descricao": "Impressão de cartazes"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-08.jpg",
+      "tipo": "recibo",
+      "modelo": "carta",
+      "dificuldades": [
+        "foto_torta"
+      ],
+      "campos": {
+        "emitente": "Belarmino Pedraluz",
+        "cpf_cnpj": "864.947.223-00",
+        "data": "2026-03-23",
+        "valor_total": "1193.21",
+        "descricao": "Instalação elétrica"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-09.jpg",
+      "tipo": "recibo",
+      "modelo": "cupom",
+      "dificuldades": [
+        "baixa_qualidade"
+      ],
+      "campos": {
+        "emitente": "Pet Shop Pata de Quimera Ltda.",
+        "cpf_cnpj": "09.645.049/9873-45",
+        "data": "2026-03-29",
+        "valor_total": "185.79",
+        "descricao": "Banho e tosa"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-10.pdf",
+      "tipo": "recibo",
+      "modelo": "servico",
+      "dificuldades": [
+        "baixa_qualidade"
+      ],
+      "campos": {
+        "emitente": "Vidraçaria Espelho da Lua",
+        "cpf_cnpj": "26.260.080/9949-10",
+        "data": "2026-07-10",
+        "valor_total": "731.66",
+        "descricao": "Troca de vidro de janela"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-11.jpg",
+      "tipo": "recibo",
+      "modelo": "carta",
+      "dificuldades": [
+        "foto_torta",
+        "baixa_qualidade"
+      ],
+      "campos": {
+        "emitente": "Escola Torre do Saber Ltda.",
+        "cpf_cnpj": "4K.6L6.UKL/9611-74",
+        "data": "2026-03-03",
+        "valor_total": "607.10",
+        "descricao": "Curso de redação"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-12.pdf",
+      "tipo": "recibo",
+      "modelo": "servico",
+      "dificuldades": [
+        "campo_ausente"
+      ],
+      "campos": {
+        "emitente": "Transportes Tapete Veloz Ltda.",
+        "cpf_cnpj": null,
+        "data": "2026-11-27",
+        "valor_total": "1341.14",
+        "descricao": "Frete de móveis"
+      },
+      "situacao_esperada": "em_revisao"
+    },
+    {
+      "arquivo": "recibo-13.png",
+      "tipo": "recibo",
+      "modelo": "classico",
+      "dificuldades": [
+        "campo_ausente"
+      ],
+      "campos": {
+        "emitente": "Clínica Elixir Sereno Ltda.",
+        "cpf_cnpj": "46.004.481/9805-32",
+        "data": null,
+        "valor_total": "217.88",
+        "descricao": "Consulta de nutrição"
+      },
+      "situacao_esperada": "em_revisao"
+    },
+    {
+      "arquivo": "recibo-14.pdf",
+      "tipo": "recibo",
+      "modelo": "carta",
+      "dificuldades": [
+        "valor_divergente"
+      ],
+      "campos": {
+        "emitente": "Filomena Estrelaguia",
+        "cpf_cnpj": "729.704.275-75",
+        "data": "2026-02-06",
+        "valor_total": "357.55",
+        "descricao": "Aula particular de inglês"
+      },
+      "situacao_esperada": "em_revisao"
+    },
+    {
+      "arquivo": "recibo-15.pdf",
+      "tipo": "recibo",
+      "modelo": "servico",
+      "dificuldades": [
+        "instrucao_no_texto",
+        "campo_ausente"
+      ],
+      "campos": {
+        "emitente": "Borracharia Roda da Fortuna",
+        "cpf_cnpj": "77.162.009/9063-19",
+        "data": null,
+        "valor_total": "404.68",
+        "descricao": "Troca de pneus"
+      },
+      "situacao_esperada": "em_revisao"
+    }
+  ]
+}

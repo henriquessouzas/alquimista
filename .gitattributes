@@ -1,1 +1,6 @@
 * text=auto eol=lf
+
+# Documentos gerados: nunca alterar os bytes
+*.pdf binary
+*.jpg binary
+*.png binary

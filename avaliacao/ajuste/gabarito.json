@@ -1,0 +1,84 @@
+{
+  "conjunto": "ajuste",
+  "data_de_referencia": "2026-12-19",
+  "documentos": [
+    {
+      "arquivo": "recibo-01.pdf",
+      "tipo": "recibo",
+      "modelo": "classico",
+      "dificuldades": [],
+      "campos": {
+        "emitente": "Oficina Pedal Encantado Ltda.",
+        "cpf_cnpj": "49.051.568/9493-92",
+        "data": "2026-09-10",
+        "valor_total": "406.49",
+        "descricao": "Conserto de bicicleta"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-02.jpg",
+      "tipo": "recibo",
+      "modelo": "cupom",
+      "dificuldades": [
+        "foto_torta"
+      ],
+      "campos": {
+        "emitente": "Papelaria Pergaminho Azul",
+        "cpf_cnpj": "19.849.593/9185-57",
+        "data": "2026-11-03",
+        "valor_total": "97.50",
+        "descricao": "Impressão de apostilas"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-03.pdf",
+      "tipo": "recibo",
+      "modelo": "classico",
+      "dificuldades": [
+        "baixa_qualidade"
+      ],
+      "campos": {
+        "emitente": "Jacinto Brasalume",
+        "cpf_cnpj": "697.437.360-00",
+        "data": "2026-09-24",
+        "valor_total": "471.52",
+        "descricao": "Pintura de portão"
+      },
+      "situacao_esperada": "aprovado"
+    },
+    {
+      "arquivo": "recibo-04.png",
+      "tipo": "recibo",
+      "modelo": "cupom",
+      "dificuldades": [
+        "campo_ausente"
+      ],
+      "campos": {
+        "emitente": "Estúdio Grifo Sonoro Ltda.",
+        "cpf_cnpj": null,
+        "data": "2026-06-26",
+        "valor_total": "124.92",
+        "descricao": "Aula de violão"
+      },
+      "situacao_esperada": "em_revisao"
+    },
+    {
+      "arquivo": "recibo-05.pdf",
+      "tipo": "recibo",
+      "modelo": "classico",
+      "dificuldades": [
+        "valor_divergente"
+      ],
+      "campos": {
+        "emitente": "Jardinagem Raiz de Mandrágora",
+        "cpf_cnpj": "EP.LU9.H8L/9456-31",
+        "data": "2026-08-20",
+        "valor_total": "716.50",
+        "descricao": "Poda de árvores"
+      },
+      "situacao_esperada": "em_revisao"
+    }
+  ]
+}

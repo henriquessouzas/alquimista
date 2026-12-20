@@ -4,7 +4,7 @@ Recebe recibos e boletos, usa IA para ler os dados e confere o resultado com reg
 
 **A IA lê o documento, mas não decide se ele está certo.** Quem aprova ou manda para revisão são regras que podem ser testadas.
 
-> Em desenvolvimento. Por enquanto existem só as regras de validação, sem IA, banco ou tela.
+> Em desenvolvimento. Já existem as regras de validação e o gerador de recibos fictícios. Ainda não há IA, banco ou tela.
 
 ## Como testar
 
@@ -40,8 +40,29 @@ Um documento só é aprovado quando nenhuma regra encontra problema. Cada proble
 
 - Os dígitos verificadores mostram que um número é bem formado, não que ele existe ou pertence ao emitente.
 - No boleto, o verificador geral usa o dígito 1 para três resultados diferentes. Por isso, alguns erros de leitura no valor ou no vencimento podem passar por ele.
-- No recibo, nenhuma regra percebe um valor lido errado que continue plausível.
+- No recibo, nenhuma regra percebe um valor lido errado que continue plausível, nem um valor em números diferente do valor por extenso.
 - Contas de consumo e tributos, com linha de 48 dígitos, não são suportados e vão para revisão.
+
+## Documentos fictícios
+
+Nenhum documento é real. Um script cria os recibos e o gabarito, que traz os campos corretos e a decisão esperada. Na raiz do projeto:
+
+```powershell
+backend\.venv\Scripts\python -m avaliacao.gerador
+```
+
+| Conjunto | Recibos | Uso |
+|---|---|---|
+| `avaliacao/ajuste` | 5 | melhorar o prompt |
+| `avaliacao/teste` | 15 | teste final, sem ajustar o prompt olhando para eles |
+
+Os boletos vão completar os conjuntos: 10 documentos para ajuste e 30 para teste.
+
+- **Casos difíceis:** foto torta, baixa qualidade, campo ausente, valor divergente e um texto que manda o sistema aprovar o documento.
+- **Conjuntos separados:** o teste não repete emitentes do ajuste e tem dois layouts que só aparecem nele.
+- **Resultado repetível:** rodar o script de novo gera os mesmos documentos.
+- **Números inventados:** CPFs e CNPJs são sorteados e passam na conta dos dígitos. Um CPF pode coincidir com um número existente, mas não tem relação com ele. Os CNPJs usam filial 9000 em diante para diminuir essa chance.
+- **Simulação:** as fotos e digitalizações são efeitos aplicados por código. Não há letra manuscrita, amassado ou reflexo, comuns em recibos reais.
 
 ## Fontes das regras
 

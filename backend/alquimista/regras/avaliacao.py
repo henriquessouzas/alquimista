@@ -28,6 +28,9 @@ class Situacao(StrEnum):
 @dataclass(frozen=True)
 class Avaliacao:
     motivos: tuple[Motivo, ...]
+    valor: Decimal | None
+    data: date | None
+    """Data do recibo ou vencimento do boleto."""
     chave_de_duplicata: str | None
 
     @property
@@ -47,7 +50,7 @@ def avaliar_recibo(
     data = _conferir_data(campos.data, "data", _somar_anos(hoje, -ANOS_ACEITOS), hoje, motivos)
 
     chave = chave_de_duplicata("recibo", campos.emitente, campos.cpf_cnpj, valor, data)
-    return _concluir(motivos, chave, chaves_existentes)
+    return _concluir(motivos, valor, data, chave, chaves_existentes)
 
 
 def avaliar_boleto(
@@ -68,15 +71,19 @@ def avaliar_boleto(
     chave = chave_de_duplicata(
         "boleto", campos.beneficiario, campos.cpf_cnpj, valor, vencimento, campos.numero_documento
     )
-    return _concluir(motivos, chave, chaves_existentes)
+    return _concluir(motivos, valor, vencimento, chave, chaves_existentes)
 
 
 def _concluir(
-    motivos: list[Motivo], chave: str | None, chaves_existentes: Container[str]
+    motivos: list[Motivo],
+    valor: Decimal | None,
+    data: date | None,
+    chave: str | None,
+    chaves_existentes: Container[str],
 ) -> Avaliacao:
     if chave is not None and chave in chaves_existentes:
         motivos = [*motivos, Motivo(Codigo.POSSIVEL_DUPLICATA)]
-    return Avaliacao(tuple(motivos), chave)
+    return Avaliacao(tuple(motivos), valor, data, chave)
 
 
 def _vazio(texto: str | None) -> bool:

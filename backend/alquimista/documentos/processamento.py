@@ -1,0 +1,152 @@
+"""Caminho de um documento: recebe, extrai, confere com as regras e guarda."""
+
+import hashlib
+import logging
+from collections.abc import Callable
+from datetime import date
+from uuid import UUID, uuid4
+
+from sqlalchemy import func, select, update
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session, sessionmaker
+
+from alquimista.banco.modelos import Campo, Documento, Motivo, SituacaoDocumento
+from alquimista.documentos.arquivo import conferir_arquivo
+from alquimista.documentos.campos import CamposRecibo
+from alquimista.extracao.contrato import ExtratorDocumento, FalhaNaExtracao
+from alquimista.regras.avaliacao import Avaliacao, avaliar_recibo
+
+_log = logging.getLogger(__name__)
+
+
+class DocumentoNaoEncontrado(Exception):
+    pass
+
+
+class ReprocessamentoRecusado(Exception):
+    pass
+
+
+class Processamento:
+    def __init__(
+        self,
+        sessoes: sessionmaker[Session],
+        extrator: ExtratorDocumento,
+        hoje: Callable[[], date],
+    ):
+        self._sessoes = sessoes
+        self._extrator = extrator
+        self._hoje = hoje
+
+    def receber(self, nome_arquivo: str, conteudo: bytes) -> tuple[UUID, bool]:
+        """Devolve o documento e se ele é novo. Pode levantar `ArquivoRecusado`."""
+        arquivo = conferir_arquivo(conteudo)
+        hash_sha256 = hashlib.sha256(conteudo).hexdigest()
+
+        with self._sessoes.begin() as sessao:
+            # Se o mesmo arquivo chegar duas vezes ao mesmo tempo, o banco aceita só um.
+            novo_id = sessao.scalar(
+                insert(Documento)
+                .values(
+                    id=uuid4(),
+                    tipo="recibo",
+                    situacao=SituacaoDocumento.PROCESSANDO,
+                    nome_arquivo=nome_arquivo,
+                    tipo_mime=arquivo.tipo_mime,
+                    paginas=arquivo.paginas,
+                    hash_sha256=hash_sha256,
+                    conteudo=conteudo,
+                )
+                .on_conflict_do_nothing(index_elements=[Documento.hash_sha256])
+                .returning(Documento.id)
+            )
+            if novo_id is None:
+                existente = select(Documento.id).where(Documento.hash_sha256 == hash_sha256)
+                return sessao.scalars(existente).one(), False
+
+        self._processar(novo_id)
+        return novo_id, True
+
+    def reprocessar(self, documento_id: UUID) -> None:
+        """Tenta de novo um documento que terminou em erro."""
+        with self._sessoes.begin() as sessao:
+            # Conferir e mudar no mesmo comando impede dois reprocessamentos juntos.
+            mudou = sessao.scalar(
+                update(Documento)
+                .where(Documento.id == documento_id, Documento.situacao == SituacaoDocumento.ERRO)
+                .values(situacao=SituacaoDocumento.PROCESSANDO, erro=None)
+                .returning(Documento.id)
+            )
+            if mudou is None:
+                if sessao.get(Documento, documento_id) is None:
+                    raise DocumentoNaoEncontrado
+                raise ReprocessamentoRecusado
+        self._processar(documento_id)
+
+    def marcar_interrompidos(self) -> None:
+        """Ao ligar o sistema: libera o que parou no meio quando ele foi desligado."""
+        with self._sessoes.begin() as sessao:
+            sessao.execute(
+                update(Documento)
+                .where(Documento.situacao == SituacaoDocumento.PROCESSANDO)
+                .values(situacao=SituacaoDocumento.ERRO, erro="O processamento foi interrompido.")
+            )
+
+    def _processar(self, documento_id: UUID) -> None:
+        try:
+            with self._sessoes() as sessao:
+                conteudo, tipo_mime = sessao.execute(
+                    select(Documento.conteudo, Documento.tipo_mime).where(
+                        Documento.id == documento_id
+                    )
+                ).one()
+            # A extração pode demorar, então acontece sem transação aberta no banco.
+            campos = self._extrator.extrair(conteudo, tipo_mime)
+            self._guardar_resultado(documento_id, campos)
+        except FalhaNaExtracao as falha:
+            self._guardar_erro(documento_id, str(falha))
+        except Exception:
+            _log.exception("Falha inesperada no documento %s", documento_id)
+            self._guardar_erro(documento_id, "Falha inesperada ao processar o documento.")
+
+    def _guardar_resultado(self, documento_id: UUID, campos: CamposRecibo) -> None:
+        with self._sessoes.begin() as sessao:
+            avaliacao = self._avaliar(sessao, campos)
+            documento = sessao.get_one(Documento, documento_id)
+            documento.situacao = avaliacao.situacao
+            documento.valor = avaliacao.valor
+            documento.data = avaliacao.data
+            documento.chave_de_duplicata = avaliacao.chave_de_duplicata
+            documento.campos = [
+                Campo(nome=nome, ordem=ordem, valor_extraido=texto)
+                for ordem, (nome, texto) in enumerate(campos)
+            ]
+            documento.motivos = [
+                Motivo(codigo=motivo.codigo, campo=motivo.campo) for motivo in avaliacao.motivos
+            ]
+
+    def _avaliar(self, sessao: Session, campos: CamposRecibo) -> Avaliacao:
+        avaliacao = avaliar_recibo(campos, self._hoje())
+        chave = avaliacao.chave_de_duplicata
+        if chave is None:
+            return avaliacao
+
+        # Dois recibos iguais ao mesmo tempo: o segundo espera o primeiro ser gravado.
+        sessao.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(chave, 0))))
+        repetido = sessao.scalar(
+            select(Documento.id)
+            .where(
+                Documento.chave_de_duplicata == chave,
+                Documento.situacao != SituacaoDocumento.REJEITADO,
+            )
+            .limit(1)
+        )
+        if repetido is None:
+            return avaliacao
+        return avaliar_recibo(campos, self._hoje(), chaves_existentes={chave})
+
+    def _guardar_erro(self, documento_id: UUID, mensagem: str) -> None:
+        with self._sessoes.begin() as sessao:
+            documento = sessao.get_one(Documento, documento_id)
+            documento.situacao = SituacaoDocumento.ERRO
+            documento.erro = mensagem

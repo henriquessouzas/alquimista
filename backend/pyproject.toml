@@ -7,11 +7,22 @@ name = "alquimista"
 version = "0.1.0"
 description = "Extração e conferência de recibos e boletos"
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2.14,<3"]
+dependencies = [
+    "alembic",
+    "fastapi",
+    "pillow>=13,<14",
+    "psycopg[binary]>=3.2,<4",
+    "pydantic>=2.14,<3",
+    "pypdfium2>=5.15,<6",
+    "python-multipart",
+    "sqlalchemy>=2.0,<3",
+    "tzdata",
+    "uvicorn",
+]
 
 [project.optional-dependencies]
-avaliacao = ["pillow>=13,<14", "pypdfium2>=5.15,<6", "reportlab>=5.1,<6"]
-dev = ["alquimista[avaliacao]", "pytest>=9.1,<10", "ruff>=0.17,<0.18"]
+avaliacao = ["reportlab>=5.1,<6"]
+dev = ["alquimista[avaliacao]", "httpx2", "pytest>=9.1,<10", "ruff>=0.17,<0.18"]
 
 [tool.setuptools.packages.find]
 include = ["alquimista*"]

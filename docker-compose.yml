@@ -25,6 +25,8 @@ services:
     environment:
       URL_BANCO: postgresql+psycopg://alquimista:${SENHA_DO_BANCO:-alquimista}@banco:5432/alquimista
       EXTRATOR: ${EXTRATOR:-falso}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      MODELO_GEMINI: ${MODELO_GEMINI:-}
     depends_on:
       banco:
         condition: service_healthy

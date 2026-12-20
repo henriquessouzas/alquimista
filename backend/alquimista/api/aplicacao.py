@@ -28,6 +28,7 @@ from alquimista.documentos.processamento import (
 )
 from alquimista.extracao.contrato import ExtratorDocumento
 from alquimista.extracao.falso import ExtratorFalso
+from alquimista.extracao.gemini import ExtratorGemini, criar_cliente
 
 _STATUS_DA_RECUSA = {
     Recusa.GRANDE_DEMAIS: status.HTTP_413_CONTENT_TOO_LARGE,
@@ -50,6 +51,10 @@ def iniciar() -> FastAPI:
 def escolher_extrator(configuracao: Configuracao) -> ExtratorDocumento:
     if configuracao.extrator == "falso":
         return ExtratorFalso(configuracao.pasta_avaliacao)
+    if configuracao.extrator == "gemini":
+        if not configuracao.chave_gemini:
+            raise ValueError("Para usar EXTRATOR=gemini, coloque a chave em GEMINI_API_KEY.")
+        return ExtratorGemini(criar_cliente(configuracao.chave_gemini), configuracao.modelo_gemini)
     raise ValueError(f"Extrator desconhecido: {configuracao.extrator}")
 
 

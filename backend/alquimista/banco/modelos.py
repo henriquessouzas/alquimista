@@ -48,6 +48,8 @@ class Documento(Base):
     situacao: Mapped[str]
     erro: Mapped[str | None]
     enviado_em: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
+    # Preenchido quando uma pessoa aprova ou rejeita. Vazio no aprovado automático.
+    revisado_em: Mapped[datetime | None]
 
     nome_arquivo: Mapped[str]
     tipo_mime: Mapped[str]
@@ -66,7 +68,10 @@ class Documento(Base):
 
 
 class Campo(Base):
-    """Um campo do documento. O valor da IA nunca é substituído pela correção."""
+    """Um campo do documento. O valor da IA nunca é substituído pela correção.
+
+    `valor_corrigido`: `None` quando a pessoa não mudou nada e `""` quando ela apagou o campo.
+    """
 
     __tablename__ = "campos"
 
@@ -77,6 +82,12 @@ class Campo(Base):
     ordem: Mapped[int]
     valor_extraido: Mapped[str | None]
     valor_corrigido: Mapped[str | None]
+
+    @property
+    def valor_final(self) -> str | None:
+        if self.valor_corrigido is None:
+            return self.valor_extraido
+        return self.valor_corrigido or None
 
 
 class Motivo(Base):

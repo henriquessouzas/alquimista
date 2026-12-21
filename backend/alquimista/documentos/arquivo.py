@@ -88,3 +88,14 @@ def _conferir_imagem(conteudo: bytes, formato: str) -> None:
         raise ArquivoRecusado(Recusa.GRANDE_DEMAIS) from None
     except (OSError, SyntaxError, ValueError):
         raise ArquivoRecusado(Recusa.ILEGIVEL) from None
+
+
+def desenhar_pagina(conteudo: bytes, pagina: int) -> bytes:
+    """Uma página do PDF como PNG. Assim o navegador nunca abre o PDF enviado."""
+    with _USO_DO_PDFIUM, pypdfium2.PdfDocument(conteudo) as pdf:
+        if not 1 <= pagina <= len(pdf):
+            raise IndexError(pagina)
+        imagem = pdf[pagina - 1].render(scale=2).to_pil()
+    saida = BytesIO()
+    imagem.save(saida, "PNG", optimize=True)
+    return saida.getvalue()

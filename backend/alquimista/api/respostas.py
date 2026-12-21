@@ -1,5 +1,6 @@
 """Formato das respostas da API."""
 
+from collections.abc import Iterable
 from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
@@ -19,6 +20,7 @@ class DocumentoResumido(BaseModel):
     situacao: SituacaoDocumento
     nome_arquivo: str
     enviado_em: datetime
+    revisado_em: datetime | None
     valor: Decimal | None
     data: date | None
 
@@ -35,6 +37,14 @@ class MotivoDeRevisao(BaseModel):
     codigo: Codigo
     campo: str | None
     mensagem: str
+    impede_aprovacao: bool
+
+
+class Conferencia(BaseModel):
+    """Resultado das regras nos campos corrigidos, antes de aprovar."""
+
+    motivos: list[MotivoDeRevisao]
+    pode_aprovar: bool
 
 
 class DocumentoCompleto(DocumentoResumido):
@@ -58,12 +68,19 @@ def montar_documento(documento: Documento) -> DocumentoCompleto:
         tipo_mime=documento.tipo_mime,
         paginas=documento.paginas,
         campos=[CampoDoDocumento.model_validate(campo) for campo in documento.campos],
-        motivos=[
-            MotivoDeRevisao(
-                codigo=motivo.codigo,
-                campo=motivo.campo,
-                mensagem=MotivoDaRegra(Codigo(motivo.codigo)).mensagem,
-            )
-            for motivo in documento.motivos
-        ],
+        motivos=montar_motivos(
+            MotivoDaRegra(Codigo(motivo.codigo), motivo.campo) for motivo in documento.motivos
+        ),
     )
+
+
+def montar_motivos(motivos: Iterable[MotivoDaRegra]) -> list[MotivoDeRevisao]:
+    return [
+        MotivoDeRevisao(
+            codigo=motivo.codigo,
+            campo=motivo.campo,
+            mensagem=motivo.mensagem,
+            impede_aprovacao=motivo.impede_aprovacao,
+        )
+        for motivo in motivos
+    ]

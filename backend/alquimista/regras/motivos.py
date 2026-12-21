@@ -45,6 +45,18 @@ _MENSAGENS = {
 }
 
 
+# Sem estes campos legíveis, o documento não serve para a exportação.
+# Os outros motivos são avisos: depois de olhar o documento, a pessoa pode aprovar.
+IMPEDEM_APROVACAO = frozenset(
+    {
+        Codigo.CAMPO_AUSENTE,
+        Codigo.VALOR_INVALIDO,
+        Codigo.VALOR_NAO_POSITIVO,
+        Codigo.DATA_INVALIDA,
+    }
+)
+
+
 @dataclass(frozen=True)
 class Motivo:
     codigo: Codigo
@@ -54,3 +66,7 @@ class Motivo:
     @property
     def mensagem(self) -> str:
         return _MENSAGENS[self.codigo]
+
+    @property
+    def impede_aprovacao(self) -> bool:
+        return self.codigo in IMPEDEM_APROVACAO

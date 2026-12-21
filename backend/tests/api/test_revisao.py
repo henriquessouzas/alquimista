@@ -6,9 +6,11 @@ from io import BytesIO, StringIO
 from uuid import uuid4
 
 from api.apoio import CAMPOS, ExtratorProgramado, codigos, enviar, imagem
+from fastapi.testclient import TestClient
 from PIL import Image
 from reportlab.pdfgen.canvas import Canvas
 
+from alquimista.api.aplicacao import criar_app
 from alquimista.documentos.campos import CamposRecibo
 
 SEM_CNPJ = CAMPOS | {"cpf_cnpj": None}
@@ -257,3 +259,15 @@ def test_exportacao_nao_deixa_texto_virar_formula(abrir):
 
 def test_exportacao_vazia_tem_so_o_cabecalho(abrir):
     assert ler_csv(abrir(ExtratorProgramado())) == []
+
+
+# --- Tela ---
+
+
+def test_api_entrega_a_tela_sem_esconder_as_rotas(engine, tmp_path):
+    (tmp_path / "index.html").write_text("<h1>Alquimista</h1>", encoding="utf-8")
+    app = criar_app(engine, ExtratorProgramado(), pasta_tela=tmp_path)
+    with TestClient(app) as cliente:
+        assert cliente.get("/").text == "<h1>Alquimista</h1>"
+        assert cliente.get("/documentos").json() == []
+        assert cliente.get("/exportacao/aprovados.csv").status_code == 200

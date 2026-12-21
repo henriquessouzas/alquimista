@@ -4,7 +4,7 @@ Recebe recibos e boletos, usa IA para ler os dados e confere o resultado com reg
 
 **A IA lê o documento, mas não decide se ele está certo.** Quem aprova ou manda para revisão são regras que podem ser testadas.
 
-> Em desenvolvimento. Já funcionam a API, o banco, as regras, o gerador de recibos fictícios e a leitura com o Gemini. A qualidade da leitura ainda não foi medida, e ainda não há tela.
+> Em desenvolvimento. Já funcionam a leitura de recibos com o Gemini, as regras, a tela de revisão e a exportação em CSV. A qualidade da leitura ainda não foi medida, e os boletos ainda não entraram.
 
 ## Como rodar
 
@@ -14,9 +14,9 @@ Precisa do [Docker](https://www.docker.com/products/docker-desktop/).
 docker compose up --build
 ```
 
-Abra http://localhost:8000/docs, escolha `POST /documentos` e envie um recibo de `avaliacao/ajuste`.
+Abra http://localhost:8000 e envie um recibo de `avaliacao/ajuste`. A documentação da API fica em http://localhost:8000/docs.
 
-Por enquanto, um **extrator falso** faz o papel da IA: ele reconhece os recibos fictícios e devolve o gabarito. Qualquer outro arquivo termina em `erro`.
+Sem configurar nada, um **extrator falso** faz o papel da IA: ele reconhece os recibos fictícios e devolve o gabarito. Qualquer outro arquivo termina em `erro`. Para ler com IA de verdade, veja a próxima seção.
 
 Para desligar, use `docker compose down`. Os dados continuam salvos.
 
@@ -27,7 +27,7 @@ A leitura com IA usa o Gemini 3.5 Flash-Lite, do Google, no plano gratuito.
 1. Crie uma chave no [Google AI Studio](https://aistudio.google.com), sem ativar a cobrança.
 2. Na raiz do projeto, copie `.env.example` para `.env`.
 3. No `.env`, use `EXTRATOR=gemini` e coloque a chave em `GEMINI_API_KEY`.
-4. Rode `docker compose up --build` e envie um recibo pela página `/docs`.
+4. Rode `docker compose up --build` e envie um recibo em http://localhost:8000.
 
 > **Envie só documentos fictícios.** No plano gratuito, o Google pode usar e revisar o que for enviado. O `.env` fica fora do Git, mas a chave continua sendo um segredo.
 
@@ -57,6 +57,17 @@ py -m venv .venv
 
 Com o banco desligado, os testes da API são pulados.
 
+Testes, formatação e tipos da tela, com Node 24:
+
+```powershell
+cd frontend
+npm ci
+npm test
+npm run lint
+```
+
+Para mexer na tela com recarga automática, deixe o Docker ligado e rode `npm run dev` na pasta `frontend`. A tela abre em http://localhost:5173 e repassa as chamadas para a API.
+
 ## Fluxo
 
 ```mermaid
@@ -71,6 +82,9 @@ flowchart LR
     E -- campos --> G{Regras}
     G -- sem motivos --> H[aprovado]
     G -- com motivos --> I[em_revisao]
+    I -- pessoa corrige e aprova --> H
+    I -- pessoa rejeita --> J[rejeitado]
+    H --> K[CSV]
 ```
 
 - **Arquivo:** aceita PDF, JPG e PNG de até 10 MB, com até 3 páginas. O tipo é conferido pelo conteúdo, não pela extensão.
@@ -78,6 +92,17 @@ flowchart LR
 - **Troca de extrator:** o sistema só conhece a interface `ExtratorDocumento`, em `backend/alquimista/extracao/contrato.py`.
 - **IA:** o extrator do Gemini manda o arquivo com instruções e um formato fixo de resposta. Campo que não aparece vem como `null`. Resposta fora do formato vira `erro`, sem chegar às regras.
 - **Banco:** cada campo guarda o valor extraído e o corrigido em colunas separadas.
+
+## Revisão e exportação
+
+Na tela, a pessoa vê o documento ao lado dos campos. Os campos com problema ficam marcados, e a cada correção as regras conferem de novo.
+
+- **Correção:** o valor lido pela IA nunca é apagado. O que a pessoa muda fica na coluna de correção, e a tela mostra o que a IA tinha lido.
+- **O que impede aprovar:** campo obrigatório vazio, valor ilegível ou não positivo e data impossível. Sem isso, o documento não serve para a exportação.
+- **O que é só aviso:** CPF ou CNPJ que não confere, data fora do período, valor por extenso diferente e possível duplicata. A pessoa olha o documento e decide.
+- **Uma decisão por documento:** só um documento em revisão pode ser aprovado ou rejeitado. Se duas pessoas decidirem ao mesmo tempo, vale a primeira.
+- **Documento na tela:** o servidor transforma as páginas do PDF em imagens. O navegador nunca abre o PDF enviado.
+- **CSV:** só os aprovados, separado por `;`, com vírgula nos centavos e data no formato brasileiro, como o Excel em português espera. Texto que começa com `=`, `+`, `-` ou `@` recebe um `'` na frente, para a planilha não o executar como fórmula.
 
 ## Regras
 
@@ -112,6 +137,7 @@ Um documento só é aprovado quando nenhuma regra encontra problema. Cada proble
 - No boleto, o verificador geral usa o dígito 1 para três resultados diferentes. Por isso, alguns erros de leitura no valor ou no vencimento podem passar por ele.
 - No recibo sem valor por extenso, nenhuma regra percebe um valor lido errado que continue plausível. O mesmo vale para uma data errada, mas possível.
 - Contas de consumo e tributos, com linha de 48 dígitos, não são suportados e vão para revisão.
+- A tela não tem login. Ela só aceita conexões do próprio computador (`127.0.0.1`) e não deve ser publicada assim.
 
 ## Documentos fictícios
 

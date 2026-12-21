@@ -1,5 +1,6 @@
 """Rotas da API. Documentação interativa em /docs."""
 
+import logging
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from datetime import date, datetime
@@ -43,9 +44,20 @@ def hoje_no_brasil() -> date:
 
 def iniciar() -> FastAPI:
     """Monta a aplicação com a configuração do ambiente."""
+    _mostrar_registros()
     configuracao = ler_configuracao()
     engine = create_engine(configuracao.url_banco, pool_pre_ping=True)
     return criar_app(engine, escolher_extrator(configuracao))
+
+
+def _mostrar_registros() -> None:
+    """O uvicorn só mostra os próprios registros. Sem isto, os tokens de cada leitura somem."""
+    registros = logging.getLogger("alquimista")
+    if not registros.handlers:
+        saida = logging.StreamHandler()
+        saida.setFormatter(logging.Formatter("%(levelname)s:     %(name)s %(message)s"))
+        registros.addHandler(saida)
+        registros.setLevel(logging.INFO)
 
 
 def escolher_extrator(configuracao: Configuracao) -> ExtratorDocumento:
